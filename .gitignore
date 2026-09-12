@@ -15,6 +15,8 @@ env/
 .env
 .env.*
 !.env.example
+kaggle.json
+*.kaggle.json
 
 # Notebooks and editors
 .ipynb_checkpoints/
@@ -28,6 +30,9 @@ Thumbs.db
 # Data and generated artifacts
 data/**
 !data/.gitkeep
+*.sqlite
+*.sqlite3
+*.db
 artifacts/
 outputs/
 models/
