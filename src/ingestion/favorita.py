@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -41,6 +42,13 @@ def load_favorita_file(
             )
 
         output_dir.mkdir(parents=True, exist_ok=True)
+        environment = os.environ.copy()
+        credential_file = Path.home() / ".kaggle" / "kaggle.json"
+        if "KAGGLE_API_TOKEN" not in environment and credential_file.exists():
+            credentials = json.loads(credential_file.read_text(encoding="utf-8"))
+            key = credentials.get("key", "")
+            if key.startswith("KGAT_"):
+                environment["KAGGLE_API_TOKEN"] = key
         with tempfile.TemporaryDirectory(prefix=".download-", dir=output_dir) as temporary_dir:
             command = [
                 executable,
@@ -55,7 +63,9 @@ def load_favorita_file(
                 "--force",
                 "--quiet",
             ]
-            result = runner(command, capture_output=True, text=True, timeout=300, check=False)
+            result = runner(
+                command, capture_output=True, text=True, timeout=300, check=False, env=environment
+            )
             if result.returncode != 0:
                 message = (result.stderr or result.stdout or "Kaggle CLI failed").strip()
                 raise RuntimeError(message)

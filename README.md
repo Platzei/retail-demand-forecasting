@@ -41,6 +41,8 @@ python -m pip install -r requirements.txt
 - сохранить токен в `%USERPROFILE%\.kaggle\kaggle.json`;
 - задать переменные `KAGGLE_USERNAME` и `KAGGLE_KEY`, перечисленные в `.env.example`.
 
+Для ключа нового формата `KGAT_...`, сохранённого в `kaggle.json`, загрузчик сам передаёт его CLI как access token. Токен не выводится в консоль и не добавляется в репозиторий.
+
 Файл с токеном и `.env` исключены из Git.
 
 ## Запуск загрузки
