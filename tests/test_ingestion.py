@@ -1,10 +1,12 @@
 import json
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from urllib.error import URLError
 
 from src.ingestion import journal
+from src.ingestion.synthetic_sales import load_week
 from src.ingestion.weather import load_weather
 
 
@@ -23,6 +25,28 @@ class FakeResponse:
 
 
 class IngestionTest(unittest.TestCase):
+    def test_synthetic_sales_success_then_skip(self):
+        with tempfile.TemporaryDirectory() as temporary_dir:
+            root = Path(temporary_dir)
+            output_dir = root / "sales"
+            journal_path = root / "journal.sqlite3"
+            first = load_week(output_dir, journal_path, date(2026, 9, 14), date(2026, 9, 29))
+            original = first["path"].read_bytes()
+            second = load_week(output_dir, journal_path, date(2026, 9, 14), date(2026, 9, 29))
+            self.assertEqual(first["record_count"], 84)
+            self.assertEqual(second["status"], "SKIPPED")
+            self.assertEqual(first["path"].read_bytes(), original)
+            self.assertEqual(
+                [row["status"] for row in journal.recent_attempts(journal_path)],
+                ["SKIPPED", "SUCCESS"],
+            )
+
+    def test_synthetic_sales_rejects_unfinished_week(self):
+        with tempfile.TemporaryDirectory() as temporary_dir:
+            root = Path(temporary_dir)
+            with self.assertRaises(ValueError):
+                load_week(root / "sales", root / "journal.sqlite3", date(2026, 9, 28), date(2026, 9, 29))
+
     def test_weather_success_then_skip(self):
         payload = {
             "hourly": {

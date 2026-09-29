@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date, timedelta
 from pathlib import Path
 
 from .favorita import load_favorita_file
 from .journal import recent_attempts
+from .synthetic_sales import last_complete_week, load_through
 from .weather import DEFAULT_API_URL, load_weather
 
 
@@ -17,8 +19,8 @@ def _add_weather_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--location", default="quito")
     parser.add_argument("--latitude", type=float, default=-0.1807)
     parser.add_argument("--longitude", type=float, default=-78.4678)
-    parser.add_argument("--start-date", default="2017-08-01")
-    parser.add_argument("--end-date", default="2017-08-03")
+    parser.add_argument("--start-date", help="Defaults to Monday of the last completed week")
+    parser.add_argument("--end-date", help="Defaults to Sunday of the last completed week")
     parser.add_argument("--variables", default="temperature_2m,precipitation")
     parser.add_argument("--timeout", type=float, default=20)
     parser.add_argument("--retries", type=int, default=3)
@@ -35,14 +37,15 @@ def _print_result(source: str, result: dict) -> None:
 
 
 def _run_weather(args: argparse.Namespace) -> None:
+    last_sunday = last_complete_week()
     result = load_weather(
         output_dir=DEFAULT_DATA_DIR / "weather",
         journal_path=DEFAULT_JOURNAL,
         location=args.location,
         latitude=args.latitude,
         longitude=args.longitude,
-        start_date=args.start_date,
-        end_date=args.end_date,
+        start_date=args.start_date or (last_sunday - timedelta(days=6)).isoformat(),
+        end_date=args.end_date or last_sunday.isoformat(),
         variables=tuple(item.strip() for item in args.variables.split(",") if item.strip()),
         timeout=args.timeout,
         retries=args.retries,
@@ -58,6 +61,18 @@ def _run_favorita(args: argparse.Namespace) -> None:
         journal_path=DEFAULT_JOURNAL,
     )
     _print_result("Favorita", result)
+
+
+def _run_sales(args: argparse.Namespace) -> None:
+    results = load_through(
+        output_dir=DEFAULT_DATA_DIR / "synthetic_sales",
+        journal_path=DEFAULT_JOURNAL,
+        start=date.fromisoformat(args.start),
+        through=date.fromisoformat(args.through) if args.through else None,
+    )
+    successful = sum(result["status"] == "SUCCESS" for result in results)
+    skipped = sum(result["status"] == "SKIPPED" for result in results)
+    print(f"Synthetic sales: {successful} SUCCESS, {skipped} SKIPPED")
 
 
 def _show_journal(args: argparse.Namespace) -> None:
@@ -88,9 +103,16 @@ def build_parser() -> argparse.ArgumentParser:
     favorita_parser.add_argument("--file", default="stores.csv.7z")
     favorita_parser.set_defaults(handler=_run_favorita)
 
+    sales_parser = subparsers.add_parser("sales", help="Generate completed weeks of synthetic sales")
+    sales_parser.add_argument("--start", default="2024-01-01")
+    sales_parser.add_argument("--through", help="Last included date, YYYY-MM-DD")
+    sales_parser.set_defaults(handler=_run_sales)
+
     all_parser = subparsers.add_parser("all", help="Run both source loaders")
     _add_weather_arguments(all_parser)
     all_parser.add_argument("--file", default="stores.csv.7z")
+    all_parser.add_argument("--start", default="2024-01-01")
+    all_parser.add_argument("--through")
 
     journal_parser = subparsers.add_parser("journal", help="Show recent ingestion attempts")
     journal_parser.add_argument("--limit", type=int, default=20)
@@ -109,7 +131,7 @@ def main() -> int:
             return 1
 
     failed = False
-    for loader in (_run_favorita, _run_weather):
+    for loader in (_run_sales, _run_weather):
         try:
             loader(args)
         except Exception as error:
