@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "cities": [
+    {"city_id": "quito", "name": "Quito", "timezone": "America/Guayaquil"}
+  ],
+  "stores": [
+    {"store_id": "quito-1", "city_id": "quito", "latitude": -0.1807, "longitude": -78.4678, "aliases": ["quito_1"]},
+    {"store_id": "quito-2", "city_id": "quito", "latitude": -0.2100, "longitude": -78.4900, "aliases": ["quito_2"]}
+  ],
+  "categories": [
+    {"category_id": "bakery", "name": "Выпечка"},
+    {"category_id": "beverages", "name": "Напитки"},
+    {"category_id": "dairy", "name": "Молочные продукты"},
+    {"category_id": "fruit", "name": "Фрукты"},
+    {"category_id": "meat", "name": "Мясо"},
+    {"category_id": "vegetables", "name": "Овощи"}
+  ]
+}
