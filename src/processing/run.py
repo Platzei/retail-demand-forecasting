@@ -19,7 +19,7 @@ def show_summary(database: Path) -> None:
     with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as connection:
         print(f"Schema version: {connection.execute('PRAGMA user_version').fetchone()[0]}")
         for table in ("dim_city", "dim_store", "dim_category", "staging_sales_daily",
-                      "staging_weather_hourly", "mart_weekly_sales"):
+                      "staging_weather_hourly", "mart_weekly_sales", "mart_load_attempts"):
             print(f"{table}: {connection.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]} rows")
         print("Latest week: category | units | sales_complete | weather_complete | weather_hours")
         for row in connection.execute(
@@ -48,10 +48,11 @@ def main() -> int:
     parser.add_argument("--raw-dir", type=Path, default=PROJECT_ROOT / "data" / "raw")
     parser.add_argument("--database", type=Path, default=PROJECT_ROOT / "data" / "processed" / "retail.sqlite3")
     parser.add_argument("--references", type=Path, default=PROJECT_ROOT / "config" / "references.json")
+    parser.add_argument("--journal", type=Path, help="Defaults to ingestion_journal.sqlite3 beside raw-dir")
     args = parser.parse_args()
     try:
         if args.command == "build":
-            result = prepare_data(args.raw_dir, args.database, args.references)
+            result = prepare_data(args.raw_dir, args.database, args.references, args.journal)
             for key, value in result.items():
                 print(f"{key}: {value}")
             output = args.database.parent / "weekly_sales.csv"

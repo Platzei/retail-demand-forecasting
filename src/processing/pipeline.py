@@ -5,7 +5,7 @@ import json
 import math
 import sqlite3
 from contextlib import closing
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -168,7 +168,26 @@ def _build_mart(connection: sqlite3.Connection, references: dict) -> None:
     )
 
 
-def prepare_data(raw_dir: Path, database: Path, reference_path: Path) -> dict:
+def _read_attempts(journal_path: Path) -> list[tuple]:
+    if not journal_path.exists():
+        return []
+    with closing(sqlite3.connect(f"{journal_path.resolve().as_uri()}?mode=ro", uri=True)) as connection:
+        rows = connection.execute(
+            """SELECT id, source, batch_id, period_from, period_to, started_at, finished_at,
+                      status, record_count, file_count, error_text
+               FROM ingestion_runs ORDER BY id"""
+        ).fetchall()
+    result = []
+    for row in rows:
+        duration = None
+        if row[6]:
+            duration = (datetime.fromisoformat(row[6]) - datetime.fromisoformat(row[5])).total_seconds()
+        result.append((*row, duration))
+    return result
+
+
+def prepare_data(raw_dir: Path, database: Path, reference_path: Path,
+                 journal_path: Path | None = None) -> dict:
     references = json.loads(reference_path.read_text(encoding="utf-8"))
     if references.get("version") != 1:
         raise ValueError("Unsupported reference file version")
@@ -178,13 +197,16 @@ def prepare_data(raw_dir: Path, database: Path, reference_path: Path) -> dict:
         raise ValueError("No sales files found; run ingestion first")
     sales, sales_duplicates = _read_sales(sales_paths, references)
     weather, weather_duplicates = _read_weather(weather_paths, references)
+    journal_path = journal_path or raw_dir.parent / "ingestion_journal.sqlite3"
+    attempts = _read_attempts(journal_path)
     database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database)) as connection:
         connection.execute("PRAGMA foreign_keys = ON")
         version = migrate(connection)
         # Rebuild this small dataset in one transaction; failure keeps the previous tables.
         with connection:
-            for table in ("mart_weekly_sales", "staging_sales_daily", "staging_weather_hourly",
+            for table in ("mart_weekly_sales", "mart_load_attempts", "mart_refresh",
+                          "staging_sales_daily", "staging_weather_hourly",
                           "dim_store", "dim_category", "dim_city"):
                 connection.execute(f"DELETE FROM {table}")
             connection.executemany("INSERT INTO dim_city VALUES (?, ?, ?)",
@@ -199,7 +221,12 @@ def prepare_data(raw_dir: Path, database: Path, reference_path: Path) -> dict:
             connection.executemany("INSERT INTO staging_weather_hourly VALUES (?, ?, ?, ?)",
                                    [(*key, *value) for key, value in sorted(weather.items())])
             _build_mart(connection, references)
+            connection.executemany(
+                "INSERT INTO mart_load_attempts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", attempts)
+            connection.execute("INSERT INTO mart_refresh VALUES (1, ?, ?)",
+                               (datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                int(journal_path.exists())))
         mart_rows = connection.execute("SELECT COUNT(*) FROM mart_weekly_sales").fetchone()[0]
     return {"schema_version": version, "sales_rows": len(sales), "weather_rows": len(weather),
             "sales_duplicates": sales_duplicates, "weather_duplicates": weather_duplicates,
-            "mart_rows": mart_rows}
+            "mart_rows": mart_rows, "load_attempts": len(attempts)}

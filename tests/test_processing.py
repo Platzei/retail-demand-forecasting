@@ -139,11 +139,12 @@ class ProcessingTest(unittest.TestCase):
         before = self.query("SELECT * FROM mart_weekly_sales ORDER BY category_id")
         migrations = self.root / "migrations"
         shutil.copytree(MIGRATIONS_DIR, migrations)
-        (migrations / "002_add_note.sql").write_text(
+        next_version = len(list(MIGRATIONS_DIR.glob("*.sql"))) + 1
+        (migrations / f"{next_version:03d}_add_note.sql").write_text(
             "ALTER TABLE mart_weekly_sales ADD COLUMN note TEXT;", encoding="utf-8")
         with closing(sqlite3.connect(self.database)) as connection:
-            self.assertEqual(migrate(connection, migrations), 2)
-            self.assertEqual(migrate(connection, migrations), 2)
+            self.assertEqual(migrate(connection, migrations), next_version)
+            self.assertEqual(migrate(connection, migrations), next_version)
             after = connection.execute("SELECT * FROM mart_weekly_sales ORDER BY category_id").fetchall()
             self.assertEqual([row[:-1] for row in after], before)
             with self.assertRaisesRegex(ValueError, "newer than this program"):
