@@ -62,7 +62,7 @@ python -m src.ingestion.run weather --start-date 2026-10-05 --end-date 2026-10-1
 
 Команды обработки и прогнозирования принимают параметры путей к базе и настройкам. На вход прогнозирования по умолчанию требуется не менее 28 полных недель подряд для категории.
 
-Рабочие данные можно вынести из OneDrive. Для всех команд используется переменная окружения `PAS_DATA_DIR`, а единый конвейер также принимает `--data-dir`:
+Каталог рабочих данных задаётся переменной окружения `PAS_DATA_DIR`. Единый конвейер также принимает параметр `--data-dir`:
 
 ```powershell
 $env:PAS_DATA_DIR = Join-Path $env:LOCALAPPDATA 'retail-demand-forecasting\data'
@@ -82,19 +82,6 @@ python -m src.ingestion.run favorita --file stores.csv.7z
 
 Архив скачивается отдельно и не включается в витрину моделируемой сети. Большой `train.csv.7z` автоматически не загружается. Токены и `.env` исключены из Git.
 
-## Файлы OneDrive
-
-Журнал SQLite и входные файлы должны быть доступны локально. Если файл остался только в облаке, чтение может завершиться ошибкой `disk I/O error` или `Invalid argument`. Локальную копию можно закрепить командами:
-
-```powershell
-attrib +P -U "data\ingestion_journal.sqlite3"
-attrib +P -U "data\processed\*"
-attrib +P -U "data\raw\synthetic_sales\*.csv"
-attrib +P -U "data\raw\weather\*.json"
-```
-
-Для соответствующих папок также доступен пункт OneDrive «Всегда сохранять на этом устройстве». После загрузки файлов повторяется полный запуск. Перед восстановлением повреждённой базы сохраняется резервная копия; журнал не удаляется для обхода ошибки.
-
 ## Материалы проекта
 
-Итоговый отчёт находится в `deliverables/report.docx` и `deliverables/report.pdf`. Его текстовый источник — `docs/report.md`, сборщик — `tools/build_report.py` с зависимостью python-docx. Оглавление обновляется в Word. Предпросмотр презентации хранится в `docs/presentation.md`, порядок демонстрации — в `docs/defense.md`.
+Итоговый отчёт находится в `deliverables/report.docx` и `deliverables/report.pdf`. Его текстовый источник — `docs/report.md`, сборщик — `tools/build_report.py` с зависимостью python-docx. Титульный лист задан в `docs/report-title.docx`. Команда `powershell -File tools/export_report.ps1` обновляет оглавление в Microsoft Word и сохраняет PDF. Предпросмотр презентации хранится в `docs/presentation.md`, порядок демонстрации — в `docs/defense.md`.
