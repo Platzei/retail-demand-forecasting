@@ -84,4 +84,4 @@ python -m src.ingestion.run favorita --file stores.csv.7z
 
 ## Материалы проекта
 
-Итоговый отчёт находится в `deliverables/report.docx` и `deliverables/report.pdf`. Его текстовый источник — `docs/report.md`, сборщик — `tools/build_report.py` с зависимостью python-docx. Титульный лист задан в `docs/report-title.docx`. Команда `powershell -File tools/export_report.ps1` обновляет оглавление в Microsoft Word и сохраняет PDF. Предпросмотр презентации хранится в `docs/presentation.md`, порядок демонстрации — в `docs/defense.md`.
+Итоговый отчёт находится в `deliverables/report.docx` и `deliverables/report.pdf`. Его текстовый источник — `docs/report.md`, сборщик — `tools/build_report.py` с зависимостью python-docx. Титульный лист задан в `docs/report-title.docx`. Команда `powershell -File tools/export_report.ps1` обновляет оглавление в Microsoft Word и сохраняет PDF. Презентация PowerPoint находится в `deliverables/presentation.pptx`, просмотр слайдов — в `docs/presentation.md`, порядок демонстрации — в `docs/defense.md`.

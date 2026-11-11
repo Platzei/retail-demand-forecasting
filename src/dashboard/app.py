@@ -26,7 +26,7 @@ def _count(value: int) -> str:
 
 def show_sales(sales: pd.DataFrame) -> None:
     st.subheader("Динамика продаж по категориям")
-    st.caption("Для специалиста по планированию запасов. Продажи синтетические; объём — в единицах товара.")
+    st.caption("Продажи синтетические. Объём указан в единицах товара.")
     if sales.empty:
         st.info("В витрине пока нет продаж.")
         return
@@ -65,19 +65,19 @@ def show_sales(sales: pd.DataFrame) -> None:
         st.warning(f"Неполных недель продаж в выборке: {incomplete}. Суммы содержат только имеющиеся записи.")
     trend, comparison = st.columns([2, 1])
     with trend:
-        st.write("Как менялись недельные продажи?")
+        st.write("Недельные продажи")
         series = selected.pivot(index="week_start", columns="category_name", values="unit_sales")
         series = series.reindex(pd.date_range(series.index.min(), series.index.max(), freq="W-MON"))
         st.line_chart(series, x_label="Неделя", y_label="Продажи, шт.", height=290)
     with comparison:
-        st.write("Какие категории дали больший объём за период?")
+        st.write("Продажи по категориям за период")
         totals = selected.groupby("category_name")["unit_sales"].sum().sort_values(ascending=False)
         st.bar_chart(totals.rename_axis("Категория").rename("Продажи, шт."),
                      horizontal=True, sort=False, height=290)
     weather = selected.drop_duplicates("week_start")
     st.caption(f"Полная погода доступна для {int(weather['weather_complete'].sum())} "
                f"из {len(weather)} выбранных недель. Пустые значения не означают нулевые осадки.")
-    st.write("Какие значения лежат в основе графиков?")
+    st.write("Данные недельной витрины")
     table = selected.sort_values(["week_start", "category_name"], ascending=[False, True])
     table = table[["week_start", "category_name", "unit_sales", "sales_complete",
                    "temperature_mean_c", "precipitation_sum_mm", "weather_complete"]].rename(columns={
@@ -119,7 +119,7 @@ def show_forecasts(sales: pd.DataFrame) -> None:
                f"Продажи известны по неделю с {date.fromisoformat(result['data_through']):%d.%m.%Y}.")
     if target < date.today() - timedelta(days=date.today().weekday()):
         st.warning("История продаж отстаёт от текущей даты. Прогноз относится к указанной неделе.")
-    st.write("Какой объём продаж ожидать по категориям?")
+    st.write("Прогноз по категориям")
     table = forecasts[["category_name", "predicted", "model"]].copy()
     table["model"] = table["model"].map(MODEL_NAMES)
     table = table.rename(columns={"category_name": "Категория", "predicted": "Прогноз, шт.", "model": "Модель"})
@@ -128,7 +128,7 @@ def show_forecasts(sales: pd.DataFrame) -> None:
     download.insert(0, "Неделя с", target.isoformat())
     st.download_button("Скачать прогноз (CSV)", download.to_csv(index=False).encode("utf-8-sig"),
                        file_name="weekly_forecast.csv", mime="text/csv")
-    st.write("Насколько ошибались модели на отложенных неделях?")
+    st.write("Ошибки на проверочном периоде")
     st.caption("Модель выбрана по MAE на валидации. Тест в выборе не участвует. "
                "На каждом шаге используются только продажи предыдущих недель.")
     split_label = st.radio("Период проверки", ["Тест", "Валидация"], horizontal=True, key="forecast_split")
@@ -160,7 +160,7 @@ def show_forecasts(sales: pd.DataFrame) -> None:
 
 def show_operations(attempts: pd.DataFrame, metadata: dict) -> None:
     st.subheader("Состояние загрузок")
-    st.caption("Для контроля работы загрузчиков: что загружено, что пропущено и где возникла ошибка. Время — UTC.")
+    st.caption("Результаты загрузок, пропуски и ошибки. Время указано в UTC.")
     if not metadata.get("journal_available"):
         st.info("Журнал загрузок не найден при сборке витрины. Проверьте путь к журналу и повторите build.")
     if attempts.empty:
@@ -188,7 +188,7 @@ def show_operations(attempts: pd.DataFrame, metadata: dict) -> None:
     counts = selected["status"].value_counts()
     for column, (status, name) in zip(st.columns(4), STATUS_NAMES.items()):
         column.metric(name, _count(int(counts.get(status, 0))))
-    st.write("Как распределены попытки по дням и результатам?")
+    st.write("Попытки загрузки по дням")
     chart = selected.assign(day=selected["started_at"].dt.strftime("%Y-%m-%d"),
                             result=selected["status"].map(STATUS_NAMES))
     chart = chart.groupby(["day", "result"]).size().unstack(fill_value=0)
@@ -198,7 +198,7 @@ def show_operations(attempts: pd.DataFrame, metadata: dict) -> None:
         st.warning(f"Ошибок в выборке: {len(errors)}. Текст ошибки приведён в таблице попыток ниже.")
     else:
         st.caption("В выбранных попытках нет ошибок FAILED.")
-    st.write("Когда последний раз успешно получены данные каждого источника?")
+    st.write("Последние успешные загрузки")
     successful = attempts.loc[(attempts["status"] == "SUCCESS") & attempts["source"].isin(sources)]
     latest_success = successful.sort_values("attempt_id", ascending=False).drop_duplicates("source")
     if latest_success.empty:
@@ -209,7 +209,7 @@ def show_operations(attempts: pd.DataFrame, metadata: dict) -> None:
         st.dataframe(successful_table[["Источник", "Начало (UTC)", "Данные по", "Записей", "Файлов"]],
                      hide_index=True, width="stretch")
     st.caption("Последние успешные загрузки показаны по всему журналу для выбранных источников.")
-    st.write("Какие порции обрабатывались и почему завершились ошибкой?")
+    st.write("Журнал попыток загрузки")
     st.dataframe(_attempt_table(selected), hide_index=True, width="stretch", height=320)
 
 
@@ -253,7 +253,7 @@ def show_governance(sales: pd.DataFrame, metadata: dict) -> None:
         "issue_count": "Количество", "details": "Подробности"}), hide_index=True, width="stretch")
     st.caption("WARN отмечает неполноту, давность или удалённые одинаковые дубли. "
                "FAIL останавливает обновление витрин и сохраняется в журнале проверок.")
-    st.write("Из каких исходных записей получены недельные продажи?")
+    st.write("Источники недельных продаж")
     lineage = data["lineage"]
     if not sales.empty and not lineage.empty:
         names = sales[["category_id", "category_name"]].drop_duplicates().set_index("category_id")["category_name"]
@@ -270,7 +270,7 @@ def show_governance(sales: pd.DataFrame, metadata: dict) -> None:
             "source_path": "Исходный файл", "sales_records": "Дневных записей", "unit_sales": "Вклад, шт.",
             "sha256": "SHA-256 файла"}), hide_index=True, width="stretch")
         st.caption(f"Снимок данных: {data['active_run']}. Контрольные суммы относятся к файлам на момент обработки.")
-    st.write("Как менялись названия и обозначения категорий?")
+    st.write("История категорий")
     history = data["history"]
     if not history.empty:
         category = st.selectbox("Категория истории", sorted(history["category_id"].unique()), key="history_category")
