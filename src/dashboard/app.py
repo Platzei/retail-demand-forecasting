@@ -1,17 +1,19 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from src.dashboard.data import filter_attempts, filter_sales, read_marts, sales_metrics
+from src.dashboard.data import filter_attempts, filter_sales, read_forecast, read_marts, sales_metrics
+from src.forecasting.models import MODEL_NAMES
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATABASE = PROJECT_ROOT / "data" / "processed" / "retail.sqlite3"
+FORECAST = PROJECT_ROOT / "data" / "processed" / "forecast.json"
 SOURCE_NAMES = {"synthetic_sales": "Синтетические продажи", "open_meteo": "Open-Meteo",
                 "favorita": "Архив Favorita"}
 STATUS_NAMES = {"SUCCESS": "Успешно", "SKIPPED": "Пропущено", "FAILED": "Ошибка", "RUNNING": "Выполняется"}
@@ -87,6 +89,72 @@ def show_sales(sales: pd.DataFrame) -> None:
     st.dataframe(table, hide_index=True, width="stretch", height=300)
     st.download_button("Скачать выбранные продажи (CSV)", table.to_csv(index=False).encode("utf-8-sig"),
                        file_name="sales_selection.csv", mime="text/csv")
+
+
+def show_forecasts(sales: pd.DataFrame) -> None:
+    st.subheader("Прогноз продаж на следующую неделю")
+    st.caption("Сравнение двух простых моделей на синтетических продажах. Горизонт — одна неделя.")
+    try:
+        result = read_forecast(FORECAST, sales)
+    except (OSError, ValueError) as error:
+        st.info(str(error))
+        st.code("python -m src.forecasting.run build", language="powershell")
+        return
+    for row in result["series"]:
+        if "reason" in row:
+            st.warning(f"{row['category_name']}: {row['reason']}")
+    if not result["forecasts"]:
+        st.info("Для расчёта и проверки моделей пока недостаточно полной истории продаж.")
+        return
+    forecasts = pd.DataFrame(result["forecasts"])
+    names = sorted(forecasts["category_name"].unique())
+    categories = st.multiselect("Категории прогноза", names, default=names, key="forecast_categories")
+    forecasts = forecasts.loc[forecasts["category_name"].isin(categories)].copy()
+    if forecasts.empty:
+        st.info("Выберите хотя бы одну категорию прогноза.")
+        return
+    target = date.fromisoformat(forecasts.iloc[0]["week_start"])
+    st.caption(f"Прогноз на {target:%d.%m.%Y} — {target + timedelta(days=6):%d.%m.%Y}. "
+               f"Продажи известны по неделю с {date.fromisoformat(result['data_through']):%d.%m.%Y}.")
+    if target < date.today() - timedelta(days=date.today().weekday()):
+        st.warning("История продаж отстаёт от текущей даты. Прогноз относится к указанной неделе.")
+    st.write("Какой объём продаж ожидать по категориям?")
+    table = forecasts[["category_name", "predicted", "model"]].copy()
+    table["model"] = table["model"].map(MODEL_NAMES)
+    table = table.rename(columns={"category_name": "Категория", "predicted": "Прогноз, шт.", "model": "Модель"})
+    st.dataframe(table.round(2), hide_index=True, width="stretch")
+    download = table.copy()
+    download.insert(0, "Неделя с", target.isoformat())
+    st.download_button("Скачать прогноз (CSV)", download.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="weekly_forecast.csv", mime="text/csv")
+    st.write("Насколько ошибались модели на отложенных неделях?")
+    st.caption("Модель выбрана по MAE на валидации. Тест в выборе не участвует. "
+               "На каждом шаге используются только продажи предыдущих недель.")
+    split_label = st.radio("Период проверки", ["Тест", "Валидация"], horizontal=True, key="forecast_split")
+    split = "test" if split_label == "Тест" else "validation"
+    scores = pd.DataFrame(result["metrics"])
+    scores = scores.loc[scores["category_name"].isin(categories) & (scores["split"] == split)]
+    scores = scores[["category_name", "model", "mae", "rmse", "wape_percent", "selected"]].copy()
+    scores["model"] = scores["model"].map(MODEL_NAMES)
+    scores = scores.rename(columns={"category_name": "Категория", "model": "Модель", "mae": "MAE, шт.",
+                                    "rmse": "RMSE, шт.", "wape_percent": "WAPE, %", "selected": "Выбрана"})
+    st.dataframe(scores.round(2), hide_index=True, width="stretch")
+    st.caption("MAE — средняя абсолютная ошибка в единицах товара. RMSE сильнее учитывает большие ошибки. "
+               "WAPE — сумма абсолютных ошибок относительно объёма продаж; при нулевом объёме не определена. "
+               "Меньше — лучше. Эти ошибки не являются гарантией для будущей недели.")
+    category = st.selectbox("Категория для проверки прогноза", sorted(categories), key="forecast_detail")
+    info = next(row for row in result["series"] if row["category_name"] == category)
+    start, end = info[f"{split}_start"], info[f"{split}_end"]
+    st.caption(f"Проверка по неделям с {start} по {end}. Полных недель подряд: {info['available_weeks']}; "
+               f"ранних и неполных недель вне этого ряда: {info['excluded_weeks']}.")
+    history = pd.DataFrame(result["backtest"])
+    history = history.loc[(history["category_name"] == category) & (history["split"] == split)].copy()
+    history["week_start"] = pd.to_datetime(history["week_start"])
+    actual = history.drop_duplicates("week_start").set_index("week_start")["actual"].rename("Факт")
+    predicted = history.pivot(index="week_start", columns="model", values="predicted").rename(columns=MODEL_NAMES)
+    st.line_chart(pd.concat([actual, predicted], axis=1), x_label="Неделя", y_label="Продажи, шт.", height=290)
+    st.caption(f"Скользящее среднее использует {result['config']['moving_average_window']} последние недели. "
+               "Погода в моделях не используется: будущих наблюдений нет, а продажи генерируются независимо от неё.")
 
 
 def show_operations(attempts: pd.DataFrame, metadata: dict) -> None:
@@ -168,11 +236,13 @@ def dashboards() -> None:
     refreshed = pd.Timestamp(refreshed).strftime("%d.%m.%Y %H:%M:%S UTC") if refreshed else "неизвестно"
     st.caption(f"Витрины подготовлены: {refreshed}. Чтение обновляется каждые 30 секунд.")
     st.button("Перечитать витрины", key="refresh")
-    sales_tab, operations_tab = st.tabs(["Продажи", "Загрузки"])
+    sales_tab, operations_tab, forecast_tab = st.tabs(["Продажи", "Загрузки", "Прогноз"])
     with sales_tab:
         show_sales(sales)
     with operations_tab:
         show_operations(attempts, metadata)
+    with forecast_tab:
+        show_forecasts(sales)
 
 
 st.set_page_config(page_title="Мониторинг розничных продаж", layout="wide")

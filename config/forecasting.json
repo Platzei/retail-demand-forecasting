@@ -1,0 +1,6 @@
+{
+  "moving_average_window": 4,
+  "min_train_weeks": 12,
+  "validation_weeks": 8,
+  "test_weeks": 8
+}

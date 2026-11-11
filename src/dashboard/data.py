@@ -6,6 +6,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.forecasting.pipeline import read_result
+
+
+def read_forecast(output: Path, sales: pd.DataFrame) -> dict:
+    return read_result(output, sales.to_dict("records"))
+
 
 def read_marts(database: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     if not database.exists():

@@ -2,14 +2,15 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
-from src.dashboard.data import filter_attempts, filter_sales, read_marts, sales_metrics
+from src.dashboard.data import filter_attempts, filter_sales, read_forecast, read_marts, sales_metrics
+from src.forecasting.pipeline import ForecastConfig, build_forecast
 from src.ingestion import journal
 from src.ingestion.synthetic_sales import load_week
 from src.processing.pipeline import prepare_data
@@ -87,7 +88,7 @@ class DashboardTest(unittest.TestCase):
         with patch("src.dashboard.data.read_marts", side_effect=lambda _: read_marts(self.database)):
             app = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
             self.assertEqual(len(app.exception), 0)
-            self.assertEqual([tab.label for tab in app.tabs], ["Продажи", "Загрузки"])
+            self.assertEqual([tab.label for tab in app.tabs], ["Продажи", "Загрузки", "Прогноз"])
             app.multiselect(key="categories").set_value(["Выпечка"]).run()
             self.assertEqual(len(app.exception), 0)
             selected, _, _ = read_marts(self.database)
@@ -114,6 +115,32 @@ class DashboardTest(unittest.TestCase):
             app = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
             self.assertEqual(len(app.exception), 0)
             self.assertIn("src.processing.run build", app.code[0].value)
+
+    def test_forecasts_filters_and_stale_result(self):
+        for i in range(2, 30):
+            load_week(self.raw / "synthetic_sales", self.journal,
+                      date(2026, 9, 14) - timedelta(weeks=i - 1), date(2026, 9, 29))
+        self.build()
+        output = self.root / "forecast.json"
+        build_forecast(self.database, output, ForecastConfig())
+        with patch("src.dashboard.data.read_marts", side_effect=lambda _: read_marts(self.database)), \
+                patch("src.dashboard.data.read_forecast", side_effect=lambda _, sales: read_forecast(output, sales)):
+            app = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
+            self.assertEqual(len(app.exception), 0)
+            app.multiselect(key="forecast_categories").set_value(["Выпечка"]).run()
+            app.radio(key="forecast_split").set_value("Валидация").run()
+            self.assertEqual(len(app.exception), 0)
+            tables = [table.value for table in app.dataframe if "Прогноз, шт." in table.value.columns]
+            self.assertEqual(len(tables), 1)
+            self.assertEqual(tables[0]["Категория"].tolist(), ["Выпечка"])
+            app.multiselect(key="forecast_categories").set_value([]).run()
+            self.assertEqual(len(app.exception), 0)
+            self.assertTrue(any("хотя бы одну" in item.value for item in app.info))
+            load_week(self.raw / "synthetic_sales", self.journal, date(2026, 9, 28), date(2026, 10, 7))
+            self.build()
+            app.button(key="refresh").click().run()
+            self.assertEqual(len(app.exception), 0)
+            self.assertTrue(any("Продажи изменились" in item.value for item in app.info))
 
 
 if __name__ == "__main__":
