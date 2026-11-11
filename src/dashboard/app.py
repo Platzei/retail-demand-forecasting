@@ -9,11 +9,12 @@ import streamlit as st
 
 from src.dashboard.data import filter_attempts, filter_sales, read_forecast, read_marts, sales_metrics
 from src.forecasting.models import MODEL_NAMES
+from src.settings import data_directory
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATABASE = PROJECT_ROOT / "data" / "processed" / "retail.sqlite3"
-FORECAST = PROJECT_ROOT / "data" / "processed" / "forecast.json"
+DATABASE = data_directory() / "processed" / "retail.sqlite3"
+FORECAST = data_directory() / "processed" / "forecast.json"
 SOURCE_NAMES = {"synthetic_sales": "Синтетические продажи", "open_meteo": "Open-Meteo",
                 "favorita": "Архив Favorita"}
 STATUS_NAMES = {"SUCCESS": "Успешно", "SKIPPED": "Пропущено", "FAILED": "Ошибка", "RUNNING": "Выполняется"}
@@ -223,6 +224,66 @@ def _attempt_table(attempts: pd.DataFrame) -> pd.DataFrame:
                                  "duration_seconds": "Длительность, с", "error_text": "Ошибка"})
 
 
+def show_governance(sales: pd.DataFrame, metadata: dict) -> None:
+    st.subheader("Качество и происхождение данных")
+    data = metadata.get("governance")
+    if not data or data["runs"].empty:
+        st.info("Для сохранения проверок качества выполните обработку текущей версией проекта.")
+        return
+    latest = data["runs"].iloc[0]
+    if latest["status"] == "FAILED":
+        st.warning("Последняя обработка завершилась ошибкой. На остальных вкладках сохранён предыдущий снимок.")
+    started = pd.Timestamp(latest["started_at"]).strftime("%d.%m.%Y %H:%M:%S UTC")
+    state = {"SUCCESS": "успешно", "FAILED": "ошибка", "RUNNING": "выполняется"}[latest["status"]]
+    st.caption(f"Последняя обработка: {started}. Результат: {state}.")
+    checks = data["checks"]
+    for column, status, label in zip(st.columns(3), ["PASS", "WARN", "FAIL"],
+                                    ["Пройдено", "Предупреждений", "Ошибок"]):
+        column.metric(label, int((checks["status"] == status).sum()))
+    checks = checks.copy()
+    checks["check_type"] = checks["check_type"].replace({"types": "Типы", "completeness": "Полнота",
+        "uniqueness": "Уникальность", "validity": "Допустимость", "range": "Диапазоны",
+        "references": "Справочники", "freshness": "Актуальность", "input_or_processing": "Обработка"})
+    checks["check_name"] = checks["check_name"].replace({"input_types": "Форматы значений",
+        "sales_completeness": "Полнота продаж", "weather_completeness": "Полнота погоды",
+        "raw_duplicates": "Дубли ключей", "sales_domain": "Значения продаж", "weather_ranges": "Значения погоды",
+        "reference_integrity": "Связи со справочниками", "sales_freshness": "Свежесть продаж", "build_error": "Ошибка обработки"})
+    st.dataframe(checks[["check_type", "check_name", "status", "issue_count", "details"]].rename(columns={
+        "check_type": "Тип", "check_name": "Проверка", "status": "Результат",
+        "issue_count": "Количество", "details": "Подробности"}), hide_index=True, width="stretch")
+    st.caption("WARN отмечает неполноту, давность или удалённые одинаковые дубли. "
+               "FAIL останавливает обновление витрин и сохраняется в журнале проверок.")
+    st.write("Из каких исходных записей получены недельные продажи?")
+    lineage = data["lineage"]
+    if not sales.empty and not lineage.empty:
+        names = sales[["category_id", "category_name"]].drop_duplicates().set_index("category_id")["category_name"]
+        category = st.selectbox("Категория показателя", names.index.tolist(),
+                                format_func=lambda key: names[key], key="lineage_category")
+        subset = lineage.loc[lineage["category_id"] == category]
+        week = st.selectbox("Неделя показателя", sorted(subset["week_start"].unique(), reverse=True), key="lineage_week")
+        selected = subset.loc[subset["week_start"] == week]
+        st.metric("Недельные продажи по исходным файлам, шт.", _count(int(selected["unit_sales"].sum())))
+        st.caption("Синтетические CSV → загрузчик продаж → staging_sales_daily → сумма по неделе и категории "
+                   "→ mart_weekly_sales.unit_sales → вкладка «Продажи». "
+                   "Для одинаковых дублей учитывается только первое совпадение ключа.")
+        st.dataframe(selected[["source_path", "sales_records", "unit_sales", "sha256"]].rename(columns={
+            "source_path": "Исходный файл", "sales_records": "Дневных записей", "unit_sales": "Вклад, шт.",
+            "sha256": "SHA-256 файла"}), hide_index=True, width="stretch")
+        st.caption(f"Снимок данных: {data['active_run']}. Контрольные суммы относятся к файлам на момент обработки.")
+    st.write("Как менялись названия и обозначения категорий?")
+    history = data["history"]
+    if not history.empty:
+        category = st.selectbox("Категория истории", sorted(history["category_id"].unique()), key="history_category")
+        selected = history.loc[history["category_id"] == category]
+        st.dataframe(selected[["version_id", "name", "aliases_json", "valid_from", "valid_to"]].rename(columns={
+            "version_id": "Версия", "name": "Название", "aliases_json": "Обозначения",
+            "valid_from": "Действует с (UTC)", "valid_to": "Действует до (UTC)"}), hide_index=True, width="stretch")
+        st.caption("Пустая дата окончания означает текущую версию. Повторная обработка неизменного справочника "
+                   "не создаёт новую версию. История начинается с первого запуска модуля историзации.")
+    with st.expander("Последние обработки"):
+        st.dataframe(data["runs"], hide_index=True, width="stretch")
+
+
 @st.fragment(run_every="30s")
 def dashboards() -> None:
     try:
@@ -236,13 +297,15 @@ def dashboards() -> None:
     refreshed = pd.Timestamp(refreshed).strftime("%d.%m.%Y %H:%M:%S UTC") if refreshed else "неизвестно"
     st.caption(f"Витрины подготовлены: {refreshed}. Чтение обновляется каждые 30 секунд.")
     st.button("Перечитать витрины", key="refresh")
-    sales_tab, operations_tab, forecast_tab = st.tabs(["Продажи", "Загрузки", "Прогноз"])
+    sales_tab, operations_tab, forecast_tab, governance_tab = st.tabs(["Продажи", "Загрузки", "Прогноз", "Качество данных"])
     with sales_tab:
         show_sales(sales)
     with operations_tab:
         show_operations(attempts, metadata)
     with forecast_tab:
         show_forecasts(sales)
+    with governance_tab:
+        show_governance(sales, metadata)
 
 
 st.set_page_config(page_title="Мониторинг розничных продаж", layout="wide")

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .models import MODEL_NAMES
 from .pipeline import ForecastConfig, build_forecast, read_result, read_sales
+from src.settings import data_directory
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -32,8 +33,8 @@ def show_summary(result: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compare weekly sales forecasts and predict the next week")
     parser.add_argument("command", choices=("build", "summary"))
-    parser.add_argument("--database", type=Path, default=PROJECT_ROOT / "data" / "processed" / "retail.sqlite3")
-    parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "data" / "processed" / "forecast.json")
+    parser.add_argument("--database", type=Path, default=data_directory() / "processed" / "retail.sqlite3")
+    parser.add_argument("--output", type=Path, default=data_directory() / "processed" / "forecast.json")
     parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "config" / "forecasting.json")
     args = parser.parse_args()
     try:

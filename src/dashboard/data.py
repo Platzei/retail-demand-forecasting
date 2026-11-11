@@ -25,10 +25,27 @@ def read_marts(database: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                ORDER BY week_start, category_id""", connection)
         attempts = pd.read_sql_query("SELECT * FROM mart_load_attempts ORDER BY attempt_id DESC", connection)
         refresh = connection.execute("SELECT refreshed_at, journal_available FROM mart_refresh").fetchone()
+        governance = None
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE name='processing_runs'").fetchone():
+            runs = pd.read_sql_query("SELECT * FROM processing_runs ORDER BY started_at DESC LIMIT 20", connection)
+            active = connection.execute("SELECT run_id FROM mart_refresh").fetchone()
+            latest = runs.iloc[0]["run_id"] if not runs.empty else ""
+            active_id = active[0] if active else ""
+            governance = {
+                "runs": runs, "active_run": active_id,
+                "checks": pd.read_sql_query("SELECT * FROM quality_results WHERE run_id=? ORDER BY check_name",
+                                            connection, params=(latest,)),
+                "lineage": pd.read_sql_query(
+                    """SELECT l.*, s.sha256, s.source FROM lineage_weekly_sales l
+                       JOIN source_files s USING(run_id,source_path) WHERE l.run_id=?
+                       ORDER BY week_start DESC,category_id,source_path""", connection, params=(active_id,)),
+                "history": pd.read_sql_query("SELECT * FROM category_history ORDER BY version_id DESC", connection),
+            }
     sales["week_start"] = pd.to_datetime(sales["week_start"])
     for field in ("started_at", "finished_at"):
         attempts[field] = pd.to_datetime(attempts[field], utc=True)
     metadata = {"refreshed_at": refresh[0], "journal_available": bool(refresh[1])} if refresh else {}
+    metadata["governance"] = governance
     return sales, attempts, metadata
 
 

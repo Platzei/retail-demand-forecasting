@@ -78,8 +78,10 @@ class DashboardTest(unittest.TestCase):
     def test_upgrade_from_week7_preserves_sales(self):
         with closing(sqlite3.connect(self.database)) as connection:
             before = connection.execute("SELECT * FROM mart_weekly_sales ORDER BY week_start, category_id").fetchall()
-            connection.executescript("DROP TABLE mart_load_attempts; DROP TABLE mart_refresh; PRAGMA user_version=1;")
-        self.assertEqual(self.build()["schema_version"], 2)
+            connection.executescript("""DROP TABLE mart_load_attempts; DROP TABLE mart_refresh;
+                DROP TABLE lineage_weekly_sales; DROP TABLE source_files; DROP TABLE quality_results;
+                DROP TABLE category_history; DROP TABLE processing_runs; PRAGMA user_version=1;""")
+        self.assertEqual(self.build()["schema_version"], 3)
         with closing(sqlite3.connect(self.database)) as connection:
             after = connection.execute("SELECT * FROM mart_weekly_sales ORDER BY week_start, category_id").fetchall()
         self.assertEqual(before, after)
@@ -88,7 +90,7 @@ class DashboardTest(unittest.TestCase):
         with patch("src.dashboard.data.read_marts", side_effect=lambda _: read_marts(self.database)):
             app = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
             self.assertEqual(len(app.exception), 0)
-            self.assertEqual([tab.label for tab in app.tabs], ["Продажи", "Загрузки", "Прогноз"])
+            self.assertEqual([tab.label for tab in app.tabs], ["Продажи", "Загрузки", "Прогноз", "Качество данных"])
             app.multiselect(key="categories").set_value(["Выпечка"]).run()
             self.assertEqual(len(app.exception), 0)
             selected, _, _ = read_marts(self.database)

@@ -8,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 from .pipeline import prepare_data
+from src.settings import data_directory
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -45,8 +46,8 @@ def export_mart(database: Path, output: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prepare daily data and the weekly sales mart")
     parser.add_argument("command", choices=("build", "summary"))
-    parser.add_argument("--raw-dir", type=Path, default=PROJECT_ROOT / "data" / "raw")
-    parser.add_argument("--database", type=Path, default=PROJECT_ROOT / "data" / "processed" / "retail.sqlite3")
+    parser.add_argument("--raw-dir", type=Path, default=data_directory() / "raw")
+    parser.add_argument("--database", type=Path, default=data_directory() / "processed" / "retail.sqlite3")
     parser.add_argument("--references", type=Path, default=PROJECT_ROOT / "config" / "references.json")
     parser.add_argument("--journal", type=Path, help="Defaults to ingestion_journal.sqlite3 beside raw-dir")
     args = parser.parse_args()

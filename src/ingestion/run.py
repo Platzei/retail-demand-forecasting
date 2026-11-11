@@ -4,6 +4,8 @@ import argparse
 from datetime import date, timedelta
 from pathlib import Path
 
+from src.settings import data_directory
+
 from .favorita import load_favorita_file
 from .journal import recent_attempts
 from .synthetic_sales import last_complete_week, load_through
@@ -11,8 +13,8 @@ from .weather import DEFAULT_API_URL, load_weather
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATA_DIR = PROJECT_ROOT / "data" / "raw"
-DEFAULT_JOURNAL = PROJECT_ROOT / "data" / "ingestion_journal.sqlite3"
+DEFAULT_DATA_DIR = data_directory() / "raw"
+DEFAULT_JOURNAL = data_directory() / "ingestion_journal.sqlite3"
 
 
 def _add_weather_arguments(parser: argparse.ArgumentParser) -> None:

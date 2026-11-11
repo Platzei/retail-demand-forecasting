@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import sqlite3
+import uuid
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+from . import governance
 
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
@@ -65,7 +69,7 @@ def _deduplicate(rows: dict, key: tuple, value: tuple, source: Path) -> int:
     return 0
 
 
-def _read_sales(paths: list[Path], references: dict) -> tuple[dict, int]:
+def _read_sales(paths: list[Path], references: dict, origins: dict | None = None) -> tuple[dict, int]:
     cities = _entity_map(references["cities"], "city_id")
     stores = _entity_map(references["stores"], "store_id")
     categories = _entity_map(references["categories"], "category_id")
@@ -88,7 +92,11 @@ def _read_sales(paths: list[Path], references: dict) -> tuple[dict, int]:
                 units = int(row["unit_sales"])
                 if units < 0:
                     raise ValueError(f"{path.name}: negative unit_sales")
-                duplicates += _deduplicate(rows, (day, store, category), (units,), path)
+                key = (day, store, category)
+                duplicate = _deduplicate(rows, key, (units,), path)
+                duplicates += duplicate
+                if origins is not None and not duplicate:
+                    origins[key] = f"synthetic_sales/{path.name}"
     return rows, duplicates
 
 
@@ -186,17 +194,28 @@ def _read_attempts(journal_path: Path) -> list[tuple]:
     return result
 
 
-def prepare_data(raw_dir: Path, database: Path, reference_path: Path,
-                 journal_path: Path | None = None) -> dict:
-    references = json.loads(reference_path.read_text(encoding="utf-8"))
+def _prepare_data(raw_dir: Path, database: Path, reference_path: Path,
+                  journal_path: Path | None, run_id: str) -> dict:
+    reference_bytes = reference_path.read_bytes()
+    references = json.loads(reference_bytes.decode("utf-8"))
     if references.get("version") != 1:
         raise ValueError("Unsupported reference file version")
     sales_paths = sorted((raw_dir / "synthetic_sales").glob("*.csv"))
     weather_paths = sorted((raw_dir / "weather").glob("*.json"))
     if not sales_paths:
         raise ValueError("No sales files found; run ingestion first")
-    sales, sales_duplicates = _read_sales(sales_paths, references)
+    expected_hashes = {path: hashlib.sha256(path.read_bytes()).hexdigest()
+                       for path in [*sales_paths, *weather_paths]}
+    expected_hashes[reference_path] = hashlib.sha256(reference_bytes).hexdigest()
+    origins = {}
+    sales, sales_duplicates = _read_sales(sales_paths, references, origins)
     weather, weather_duplicates = _read_weather(weather_paths, references)
+    if not sales:
+        raise ValueError("Sales files contain no records")
+    checks = governance.quality_checks(sales, weather, references, sales_duplicates, weather_duplicates)
+    governance.save_checks(database, run_id, checks)
+    if any(row[2] == "FAIL" for row in checks):
+        raise ValueError("Data quality checks failed; see quality_results")
     journal_path = journal_path or raw_dir.parent / "ingestion_journal.sqlite3"
     attempts = _read_attempts(journal_path)
     database.parent.mkdir(parents=True, exist_ok=True)
@@ -223,10 +242,32 @@ def prepare_data(raw_dir: Path, database: Path, reference_path: Path,
             _build_mart(connection, references)
             connection.executemany(
                 "INSERT INTO mart_load_attempts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", attempts)
-            connection.execute("INSERT INTO mart_refresh VALUES (1, ?, ?)",
+            governance.save_sources(connection, run_id, raw_dir, [*sales_paths, *weather_paths],
+                                    reference_path, expected_hashes)
+            governance.save_lineage(connection, run_id, sales, origins)
+            governance.update_category_history(connection, run_id, references["categories"])
+            connection.execute("INSERT INTO mart_refresh VALUES (1, ?, ?, ?)",
                                (datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                                int(journal_path.exists())))
+                                int(journal_path.exists()), run_id))
+            connection.execute("UPDATE processing_runs SET status='SUCCESS', finished_at=? WHERE run_id=?",
+                               (governance.now(), run_id))
         mart_rows = connection.execute("SELECT COUNT(*) FROM mart_weekly_sales").fetchone()[0]
-    return {"schema_version": version, "sales_rows": len(sales), "weather_rows": len(weather),
+    return {"schema_version": version, "run_id": run_id, "sales_rows": len(sales), "weather_rows": len(weather),
             "sales_duplicates": sales_duplicates, "weather_duplicates": weather_duplicates,
             "mart_rows": mart_rows, "load_attempts": len(attempts)}
+
+
+def prepare_data(raw_dir: Path, database: Path, reference_path: Path,
+                 journal_path: Path | None = None) -> dict:
+    database.parent.mkdir(parents=True, exist_ok=True)
+    run_id = uuid.uuid4().hex
+    with closing(sqlite3.connect(database)) as connection:
+        migrate(connection)
+        with connection:
+            connection.execute("INSERT INTO processing_runs VALUES (?, ?, NULL, 'RUNNING', NULL)",
+                               (run_id, governance.now()))
+    try:
+        return _prepare_data(raw_dir, database, reference_path, journal_path, run_id)
+    except Exception as error:
+        governance.record_failure(database, run_id, error)
+        raise

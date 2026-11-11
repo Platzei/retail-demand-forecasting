@@ -1,3 +1,4 @@
-kaggle>=1.7,<2
+kaggle==1.8.4
 streamlit==1.65.0
 pandas==2.3.3
+numpy==2.1.2

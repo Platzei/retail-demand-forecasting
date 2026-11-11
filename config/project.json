@@ -1,0 +1,9 @@
+{
+  "sales_start": "2024-01-01",
+  "weather_lookback_weeks": 12,
+  "location": "quito",
+  "latitude": -0.1807,
+  "longitude": -78.4678,
+  "weather_timeout": 20,
+  "weather_retries": 3
+}
