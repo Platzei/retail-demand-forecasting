@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
 from .pipeline import prepare_data
+from src.ingestion.weather import configured_weather_directory
 from src.settings import data_directory
 
 
@@ -48,12 +50,15 @@ def main() -> int:
     parser.add_argument("command", choices=("build", "summary"))
     parser.add_argument("--raw-dir", type=Path, default=data_directory() / "raw")
     parser.add_argument("--database", type=Path, default=data_directory() / "processed" / "retail.sqlite3")
+    parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "config/project.json")
     parser.add_argument("--references", type=Path, default=PROJECT_ROOT / "config" / "references.json")
     parser.add_argument("--journal", type=Path, help="Defaults to ingestion_journal.sqlite3 beside raw-dir")
     args = parser.parse_args()
     try:
         if args.command == "build":
-            result = prepare_data(args.raw_dir, args.database, args.references, args.journal)
+            config = json.loads(args.config.read_text(encoding="utf-8"))
+            directory = configured_weather_directory(args.raw_dir, config)
+            result = prepare_data(args.raw_dir, args.database, args.references, args.journal, weather_dir=directory)
             for key, value in result.items():
                 print(f"{key}: {value}")
             output = args.database.parent / "weekly_sales.csv"

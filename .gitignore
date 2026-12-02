@@ -14,9 +14,6 @@ venv/
 env/
 .env
 .env.*
-!.env.example
-kaggle.json
-*.kaggle.json
 
 # Notebooks and editors
 .ipynb_checkpoints/

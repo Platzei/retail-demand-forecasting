@@ -15,8 +15,7 @@ from src.settings import data_directory
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATABASE = data_directory() / "processed" / "retail.sqlite3"
 FORECAST = data_directory() / "processed" / "forecast.json"
-SOURCE_NAMES = {"synthetic_sales": "Синтетические продажи", "open_meteo": "Open-Meteo",
-                "favorita": "Архив Favorita"}
+SOURCE_NAMES = {"synthetic_sales": "Синтетические продажи", "open_meteo": "Open-Meteo"}
 STATUS_NAMES = {"SUCCESS": "Успешно", "SKIPPED": "Пропущено", "FAILED": "Ошибка", "RUNNING": "Выполняется"}
 
 
@@ -161,6 +160,12 @@ def show_forecasts(sales: pd.DataFrame) -> None:
 def show_operations(attempts: pd.DataFrame, metadata: dict) -> None:
     st.subheader("Состояние загрузок")
     st.caption("Результаты загрузок, пропуски и ошибки. Время указано в UTC.")
+    state = metadata.get("pipeline")
+    if state:
+        started = pd.Timestamp(state["started_at"]).strftime("%d.%m.%Y %H:%M:%S")
+        st.write(f"Последний запуск ({state['command']}), {started} UTC — {STATUS_NAMES[state['status']]}")
+        if state["error_text"]:
+            st.error(state["error_text"])
     if not metadata.get("journal_available"):
         st.info("Журнал загрузок не найден при сборке витрины. Проверьте путь к журналу и повторите build.")
     if attempts.empty:
@@ -219,7 +224,7 @@ def _attempt_table(attempts: pd.DataFrame) -> pd.DataFrame:
     table["source"] = table["source"].map(lambda value: SOURCE_NAMES.get(value, value))
     table["status"] = table["status"].map(STATUS_NAMES)
     table["started_at"] = table["started_at"].dt.strftime("%d.%m.%Y %H:%M:%S")
-    return table.rename(columns={"source": "Источник", "batch_id": "Порция", "started_at": "Начало (UTC)",
+    return table.rename(columns={"source": "Источник", "batch_id": "Пакет данных", "started_at": "Начало (UTC)",
                                  "status": "Результат", "record_count": "Записей", "file_count": "Файлов",
                                  "duration_seconds": "Длительность, с", "error_text": "Ошибка"})
 
@@ -232,7 +237,7 @@ def show_governance(sales: pd.DataFrame, metadata: dict) -> None:
         return
     latest = data["runs"].iloc[0]
     if latest["status"] == "FAILED":
-        st.warning("Последняя обработка завершилась ошибкой. На остальных вкладках сохранён предыдущий снимок.")
+        st.warning("Последняя обработка завершилась ошибкой. Вкладка продаж показывает предыдущий успешный снимок.")
     started = pd.Timestamp(latest["started_at"]).strftime("%d.%m.%Y %H:%M:%S UTC")
     state = {"SUCCESS": "успешно", "FAILED": "ошибка", "RUNNING": "выполняется"}[latest["status"]]
     st.caption(f"Последняя обработка: {started}. Результат: {state}.")

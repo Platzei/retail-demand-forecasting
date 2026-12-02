@@ -25,6 +25,11 @@ def read_marts(database: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
                ORDER BY week_start, category_id""", connection)
         attempts = pd.read_sql_query("SELECT * FROM mart_load_attempts ORDER BY attempt_id DESC", connection)
         refresh = connection.execute("SELECT refreshed_at, journal_available FROM mart_refresh").fetchone()
+        state = None
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE name='mart_pipeline_state'").fetchone():
+            states = pd.read_sql_query("SELECT * FROM mart_pipeline_state", connection)
+            if not states.empty:
+                state = states.iloc[0].to_dict()
         governance = None
         if connection.execute("SELECT 1 FROM sqlite_master WHERE name='processing_runs'").fetchone():
             runs = pd.read_sql_query("SELECT * FROM processing_runs ORDER BY started_at DESC LIMIT 20", connection)
@@ -45,6 +50,9 @@ def read_marts(database: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     for field in ("started_at", "finished_at"):
         attempts[field] = pd.to_datetime(attempts[field], utc=True)
     metadata = {"refreshed_at": refresh[0], "journal_available": bool(refresh[1])} if refresh else {}
+    metadata["pipeline"] = state
+    if state:
+        metadata["journal_available"] = bool(state["journal_available"]) or not attempts.empty
     metadata["governance"] = governance
     return sales, attempts, metadata
 

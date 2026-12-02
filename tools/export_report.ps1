@@ -27,7 +27,7 @@ try {
     $reportDocument.Repaginate()
     foreach ($reportToc in $reportDocument.TablesOfContents) { $reportToc.UpdatePageNumbers() }
     $reportDocument.Save()
-    $reportDocument.ExportAsFixedFormat($reportOutput, 17)
+    $reportDocument.ExportAsFixedFormat($reportOutput, 17, $false, 0, 0, 1, 1, 0, $true)
     Write-Output ('Pages: ' + $reportDocument.ComputeStatistics(2))
 } finally {
     if ($null -ne $reportDocument) {

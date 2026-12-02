@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -14,6 +15,8 @@ from src.forecasting.pipeline import ForecastConfig, build_forecast
 from src.ingestion import journal
 from src.ingestion.synthetic_sales import load_week
 from src.processing.pipeline import prepare_data
+from src.run import run_pipeline
+from tests.test_ingestion import observations
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -79,12 +82,52 @@ class DashboardTest(unittest.TestCase):
         with closing(sqlite3.connect(self.database)) as connection:
             before = connection.execute("SELECT * FROM mart_weekly_sales ORDER BY week_start, category_id").fetchall()
             connection.executescript("""DROP TABLE mart_load_attempts; DROP TABLE mart_refresh;
-                DROP TABLE lineage_weekly_sales; DROP TABLE source_files; DROP TABLE quality_results;
+                DROP TABLE mart_pipeline_state; DROP TABLE lineage_weekly_sales; DROP TABLE source_files; DROP TABLE quality_results;
                 DROP TABLE category_history; DROP TABLE processing_runs; PRAGMA user_version=1;""")
-        self.assertEqual(self.build()["schema_version"], 3)
+        self.assertEqual(self.build()["schema_version"], 4)
         with closing(sqlite3.connect(self.database)) as connection:
             after = connection.execute("SELECT * FROM mart_weekly_sales ORDER BY week_start, category_id").fetchall()
         self.assertEqual(before, after)
+
+    def test_failed_source_updates_operations_without_republishing_sales(self):
+        data = self.root / "pipeline"
+        database = data / "processed/retail.sqlite3"
+        output = data / "processed/forecast.json"
+        latest = date.today() - timedelta(days=date.today().weekday() + 1)
+        first = latest - timedelta(weeks=30, days=6)
+        config = {"sales_start": first.isoformat(), "weather_lookback_weeks": 1,
+                  "location": "quito", "latitude": -0.1807, "longitude": -78.4678,
+                  "weather_retries": 1, "weather_timeout": 1}
+        def update(sunday, response):
+            with patch("src.run.archive_sunday", return_value=sunday), patch(
+                    "src.ingestion.weather._request_json", side_effect=response):
+                return run_pipeline(data, config)
+        earlier = latest - timedelta(weeks=1)
+        update(earlier, [observations((earlier - timedelta(days=6)).isoformat(), 7)])
+        before, _, metadata = read_marts(database)
+        forecast = output.read_bytes()
+        with self.assertRaisesRegex(RuntimeError, "source unavailable"):
+            update(latest, RuntimeError("source unavailable"))
+        sales, attempts, failed = read_marts(database)
+        pd.testing.assert_frame_equal(before, sales)
+        self.assertEqual(metadata["governance"]["active_run"], failed["governance"]["active_run"])
+        self.assertEqual(forecast, output.read_bytes())
+        self.assertEqual(failed["pipeline"]["status"], "FAILED")
+        self.assertTrue(failed["pipeline"]["finished_at"])
+        self.assertEqual(attempts.iloc[0]["status"], "FAILED")
+        self.assertEqual(attempts.iloc[0]["error_text"], "source unavailable")
+        with patch.dict("os.environ", {"PAS_DATA_DIR": str(data)}):
+            app = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
+            self.assertFalse(app.exception)
+            self.assertIn("source unavailable", [item.value for item in app.error])
+        update(latest, [observations((latest - timedelta(days=6)).isoformat(), 7)])
+        recovered, attempts, metadata = read_marts(database)
+        self.assertEqual(metadata["pipeline"]["status"], "SUCCESS")
+        self.assertEqual(attempts.iloc[0]["status"], "SUCCESS")
+        self.assertGreater(recovered["weather_complete"].sum(), sales["weather_complete"].sum())
+        current = json.loads(output.read_bytes())
+        for field in ("metrics", "forecasts", "sales_signature"):
+            self.assertEqual(current[field], json.loads(forecast)[field])
 
     def test_app_filters_empty_selection_and_updated_mart(self):
         with patch("src.dashboard.data.read_marts", side_effect=lambda _: read_marts(self.database)):

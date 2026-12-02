@@ -5,6 +5,7 @@ Requires python-docx. Refresh Word fields and review the PDF after building.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import re
 from pathlib import Path
 
@@ -312,6 +313,7 @@ def main():
                 after_table = False
     doc.settings.element.append(element("updateFields", val="true"))
     doc.core_properties.title = "Итоговый отчёт по проекту Прогнозирование продаж в розничной торговле"
+    doc.core_properties.created = datetime.now(timezone.utc)
     doc.core_properties.author = "Зайцев Платон Геннадьевич"
     doc.core_properties.subject = "Прогнозно-аналитические системы"
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -51,11 +51,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=data_directory() / "processed" / "retail.sqlite3")
     parser.add_argument("--config", type=Path, default=ROOT / "config" / "forecasting.json")
+    parser.add_argument("--through", type=date.fromisoformat, default=date(2026, 11, 8),
+                        help="Include complete sales weeks ending by this date (fixed experiment: 2026-11-08)")
     parser.add_argument("--periods", type=int, default=4)
     parser.add_argument("--output", type=Path, default=ROOT / "deliverables" / "historical-validation.json")
     args = parser.parse_args()
     config = ForecastConfig(**json.loads(args.config.read_text(encoding="utf-8")))
-    rows = read_sales(args.database)
+    rows = [row for row in read_sales(args.database)
+            if date.fromisoformat(row["week_start"]) + timedelta(days=6) <= args.through]
     result = evaluate_periods(rows, config, args.periods)
     write_result(args.output, result)
     for score in result["aggregate"]:

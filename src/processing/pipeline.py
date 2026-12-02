@@ -183,7 +183,7 @@ def _read_attempts(journal_path: Path) -> list[tuple]:
         rows = connection.execute(
             """SELECT id, source, batch_id, period_from, period_to, started_at, finished_at,
                       status, record_count, file_count, error_text
-               FROM ingestion_runs ORDER BY id"""
+               FROM ingestion_runs WHERE source IN ('synthetic_sales', 'open_meteo') ORDER BY id"""
         ).fetchall()
     result = []
     for row in rows:
@@ -194,14 +194,31 @@ def _read_attempts(journal_path: Path) -> list[tuple]:
     return result
 
 
+def _replace_attempts(connection: sqlite3.Connection, attempts: list[tuple]) -> None:
+    connection.execute("DELETE FROM mart_load_attempts")
+    connection.executemany("INSERT INTO mart_load_attempts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", attempts)
+
+
+def publish_pipeline_state(database: Path, journal_path: Path, result: dict) -> None:
+    database.parent.mkdir(parents=True, exist_ok=True)
+    attempts = _read_attempts(journal_path)
+    with closing(sqlite3.connect(database)) as connection:
+        migrate(connection)
+        with connection:
+            _replace_attempts(connection, attempts)
+            connection.execute("INSERT OR REPLACE INTO mart_pipeline_state VALUES (1, ?, ?, ?, ?, ?, ?)",
+                               (result["command"], result["started_at"], result.get("finished_at"),
+                                result["status"], result.get("error"), int(journal_path.exists())))
+
+
 def _prepare_data(raw_dir: Path, database: Path, reference_path: Path,
-                  journal_path: Path | None, run_id: str) -> dict:
+                  journal_path: Path | None, run_id: str, weather_dir: Path | None) -> dict:
     reference_bytes = reference_path.read_bytes()
     references = json.loads(reference_bytes.decode("utf-8"))
     if references.get("version") != 1:
         raise ValueError("Unsupported reference file version")
     sales_paths = sorted((raw_dir / "synthetic_sales").glob("*.csv"))
-    weather_paths = sorted((raw_dir / "weather").glob("*.json"))
+    weather_paths = sorted((weather_dir or raw_dir / "weather").glob("*.json"))
     if not sales_paths:
         raise ValueError("No sales files found; run ingestion first")
     expected_hashes = {path: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -224,7 +241,7 @@ def _prepare_data(raw_dir: Path, database: Path, reference_path: Path,
         version = migrate(connection)
         # Rebuild this small dataset in one transaction; failure keeps the previous tables.
         with connection:
-            for table in ("mart_weekly_sales", "mart_load_attempts", "mart_refresh",
+            for table in ("mart_weekly_sales", "mart_refresh",
                           "staging_sales_daily", "staging_weather_hourly",
                           "dim_store", "dim_category", "dim_city"):
                 connection.execute(f"DELETE FROM {table}")
@@ -240,8 +257,7 @@ def _prepare_data(raw_dir: Path, database: Path, reference_path: Path,
             connection.executemany("INSERT INTO staging_weather_hourly VALUES (?, ?, ?, ?)",
                                    [(*key, *value) for key, value in sorted(weather.items())])
             _build_mart(connection, references)
-            connection.executemany(
-                "INSERT INTO mart_load_attempts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", attempts)
+            _replace_attempts(connection, attempts)
             governance.save_sources(connection, run_id, raw_dir, [*sales_paths, *weather_paths],
                                     reference_path, expected_hashes)
             governance.save_lineage(connection, run_id, sales, origins)
@@ -258,7 +274,7 @@ def _prepare_data(raw_dir: Path, database: Path, reference_path: Path,
 
 
 def prepare_data(raw_dir: Path, database: Path, reference_path: Path,
-                 journal_path: Path | None = None) -> dict:
+                 journal_path: Path | None = None, *, weather_dir: Path | None = None) -> dict:
     database.parent.mkdir(parents=True, exist_ok=True)
     run_id = uuid.uuid4().hex
     with closing(sqlite3.connect(database)) as connection:
@@ -267,7 +283,7 @@ def prepare_data(raw_dir: Path, database: Path, reference_path: Path,
             connection.execute("INSERT INTO processing_runs VALUES (?, ?, NULL, 'RUNNING', NULL)",
                                (run_id, governance.now()))
     try:
-        return _prepare_data(raw_dir, database, reference_path, journal_path, run_id)
+        return _prepare_data(raw_dir, database, reference_path, journal_path, run_id, weather_dir)
     except Exception as error:
         governance.record_failure(database, run_id, error)
         raise

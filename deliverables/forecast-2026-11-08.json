@@ -1,0 +1,2324 @@
+{
+  "format_version": 1,
+  "config": {
+    "moving_average_window": 4,
+    "min_train_weeks": 12,
+    "validation_weeks": 8,
+    "test_weeks": 8
+  },
+  "sales_signature": "d9c09686cde4c1a23a56bdeaaf82d5d07dc9a4e7685df76d03a3b2d36692b8d1",
+  "data_through": "2026-11-02",
+  "series": [
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "available_weeks": 149,
+      "excluded_weeks": 0,
+      "series_start": "2024-01-01",
+      "series_end": "2026-11-02",
+      "validation_start": "2026-07-20",
+      "validation_end": "2026-09-07",
+      "test_start": "2026-09-14",
+      "test_end": "2026-11-02"
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "available_weeks": 149,
+      "excluded_weeks": 0,
+      "series_start": "2024-01-01",
+      "series_end": "2026-11-02",
+      "validation_start": "2026-07-20",
+      "validation_end": "2026-09-07",
+      "test_start": "2026-09-14",
+      "test_end": "2026-11-02"
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "available_weeks": 149,
+      "excluded_weeks": 0,
+      "series_start": "2024-01-01",
+      "series_end": "2026-11-02",
+      "validation_start": "2026-07-20",
+      "validation_end": "2026-09-07",
+      "test_start": "2026-09-14",
+      "test_end": "2026-11-02"
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "available_weeks": 149,
+      "excluded_weeks": 0,
+      "series_start": "2024-01-01",
+      "series_end": "2026-11-02",
+      "validation_start": "2026-07-20",
+      "validation_end": "2026-09-07",
+      "test_start": "2026-09-14",
+      "test_end": "2026-11-02"
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "available_weeks": 149,
+      "excluded_weeks": 0,
+      "series_start": "2024-01-01",
+      "series_end": "2026-11-02",
+      "validation_start": "2026-07-20",
+      "validation_end": "2026-09-07",
+      "test_start": "2026-09-14",
+      "test_end": "2026-11-02"
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "available_weeks": 149,
+      "excluded_weeks": 0,
+      "series_start": "2024-01-01",
+      "series_end": "2026-11-02",
+      "validation_start": "2026-07-20",
+      "validation_end": "2026-09-07",
+      "test_start": "2026-09-14",
+      "test_end": "2026-11-02"
+    }
+  ],
+  "metrics": [
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 28.375,
+      "rmse": 35.05174746000547,
+      "wape_percent": 5.874741200828157,
+      "selected": false
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "weeks": 8,
+      "mae": 21.0,
+      "rmse": 23.558437978779494,
+      "wape_percent": 4.029743343727513,
+      "selected": false
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 19.15625,
+      "rmse": 24.09988978190564,
+      "wape_percent": 3.966097308488613,
+      "selected": true
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "weeks": 8,
+      "mae": 18.84375,
+      "rmse": 22.223825896996225,
+      "wape_percent": 3.615975053969777,
+      "selected": true
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 14.125,
+      "rmse": 15.463667094192115,
+      "wape_percent": 2.3704636039437803,
+      "selected": false
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "weeks": 8,
+      "mae": 16.0,
+      "rmse": 19.13765920900464,
+      "wape_percent": 2.5738990548964407,
+      "selected": false
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 13.03125,
+      "rmse": 16.954673028401345,
+      "wape_percent": 2.186910006293266,
+      "selected": true
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "weeks": 8,
+      "mae": 20.1875,
+      "rmse": 23.887431318582582,
+      "wape_percent": 3.247536698170119,
+      "selected": true
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 22.875,
+      "rmse": 26.03123124249024,
+      "wape_percent": 3.207150368033649,
+      "selected": false
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "weeks": 8,
+      "mae": 17.0,
+      "rmse": 19.345542122153102,
+      "wape_percent": 2.342404409231829,
+      "selected": false
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 19.875,
+      "rmse": 24.486284426184387,
+      "wape_percent": 2.786540483701367,
+      "selected": true
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "weeks": 8,
+      "mae": 16.3125,
+      "rmse": 20.21718019408246,
+      "wape_percent": 2.247674819152601,
+      "selected": true
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 21.625,
+      "rmse": 28.330637126616125,
+      "wape_percent": 2.6464739176992502,
+      "selected": true
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "weeks": 8,
+      "mae": 15.875,
+      "rmse": 19.890324280916087,
+      "wape_percent": 1.87039764359352,
+      "selected": true
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 23.9375,
+      "rmse": 29.99453075145534,
+      "wape_percent": 2.9294783539850084,
+      "selected": false
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "weeks": 8,
+      "mae": 16.65625,
+      "rmse": 19.936422384670728,
+      "wape_percent": 1.9624447717231221,
+      "selected": false
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 17.375,
+      "rmse": 20.096641510461392,
+      "wape_percent": 1.869787463007802,
+      "selected": false
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "weeks": 8,
+      "mae": 22.875,
+      "rmse": 26.91885955979562,
+      "wape_percent": 2.3962288856880973,
+      "selected": false
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 13.4375,
+      "rmse": 16.76305461424021,
+      "wape_percent": 1.44605864944848,
+      "selected": true
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "weeks": 8,
+      "mae": 18.9375,
+      "rmse": 22.808646934879764,
+      "wape_percent": 1.9837632578237527,
+      "selected": true
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 10.625,
+      "rmse": 12.46495086231791,
+      "wape_percent": 1.0086626320161387,
+      "selected": false
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "weeks": 8,
+      "mae": 27.0,
+      "rmse": 32.155870381627054,
+      "wape_percent": 2.5063819911812484,
+      "selected": false
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "weeks": 8,
+      "mae": 8.1875,
+      "rmse": 12.321221530351607,
+      "wape_percent": 0.7772635576124363,
+      "selected": true
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "weeks": 8,
+      "mae": 17.21875,
+      "rmse": 21.767055094798653,
+      "wape_percent": 1.598398700394523,
+      "selected": true
+    }
+  ],
+  "backtest": [
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 435,
+      "predicted": 500.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 493,
+      "predicted": 435.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 483,
+      "predicted": 493.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 485,
+      "predicted": 483.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 505,
+      "predicted": 485.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 479,
+      "predicted": 505.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 503,
+      "predicted": 479.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 481,
+      "predicted": 503.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 500,
+      "predicted": 481.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 526,
+      "predicted": 500.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 523,
+      "predicted": 526.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 545,
+      "predicted": 523.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 503,
+      "predicted": 545.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 523,
+      "predicted": 503.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 512,
+      "predicted": 523.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 537,
+      "predicted": 512.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 435,
+      "predicted": 485.75
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 493,
+      "predicted": 470.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 483,
+      "predicted": 481.25
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 485,
+      "predicted": 477.75
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 505,
+      "predicted": 474.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 479,
+      "predicted": 491.5
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 503,
+      "predicted": 488.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 481,
+      "predicted": 493.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 500,
+      "predicted": 492.0
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 526,
+      "predicted": 490.75
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 523,
+      "predicted": 502.5
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 545,
+      "predicted": 507.5
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 503,
+      "predicted": 523.5
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 523,
+      "predicted": 524.25
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 512,
+      "predicted": 523.5
+    },
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 537,
+      "predicted": 520.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 577,
+      "predicted": 586.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 594,
+      "predicted": 577.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 608,
+      "predicted": 594.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 604,
+      "predicted": 608.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 592,
+      "predicted": 604.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 603,
+      "predicted": 592.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 582,
+      "predicted": 603.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 607,
+      "predicted": 582.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 604,
+      "predicted": 607.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 632,
+      "predicted": 604.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 638,
+      "predicted": 632.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 608,
+      "predicted": 638.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 600,
+      "predicted": 608.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 614,
+      "predicted": 600.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 624,
+      "predicted": 614.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 653,
+      "predicted": 624.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 577,
+      "predicted": 614.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 594,
+      "predicted": 596.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 608,
+      "predicted": 595.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 604,
+      "predicted": 591.25
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 592,
+      "predicted": 595.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 603,
+      "predicted": 599.5
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 582,
+      "predicted": 601.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 607,
+      "predicted": 595.25
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 604,
+      "predicted": 596.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 632,
+      "predicted": 599.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 638,
+      "predicted": 606.25
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 608,
+      "predicted": 620.25
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 600,
+      "predicted": 620.5
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 614,
+      "predicted": 619.5
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 624,
+      "predicted": 615.0
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 653,
+      "predicted": 611.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 673,
+      "predicted": 703.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 696,
+      "predicted": 673.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 729,
+      "predicted": 696.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 692,
+      "predicted": 729.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 727,
+      "predicted": 692.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 729,
+      "predicted": 727.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 722,
+      "predicted": 729.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 738,
+      "predicted": 722.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 713,
+      "predicted": 738.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 694,
+      "predicted": 713.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 721,
+      "predicted": 694.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 726,
+      "predicted": 721.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 729,
+      "predicted": 726.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 757,
+      "predicted": 729.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 738,
+      "predicted": 757.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 728,
+      "predicted": 738.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 673,
+      "predicted": 717.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 696,
+      "predicted": 698.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 729,
+      "predicted": 695.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 692,
+      "predicted": 700.25
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 727,
+      "predicted": 697.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 729,
+      "predicted": 711.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 722,
+      "predicted": 719.25
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 738,
+      "predicted": 717.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 713,
+      "predicted": 729.0
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 694,
+      "predicted": 725.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 721,
+      "predicted": 716.75
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 726,
+      "predicted": 716.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 729,
+      "predicted": 713.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 757,
+      "predicted": 717.5
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 738,
+      "predicted": 733.25
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 728,
+      "predicted": 737.5
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 765,
+      "predicted": 818.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 814,
+      "predicted": 765.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 828,
+      "predicted": 814.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 823,
+      "predicted": 828.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 818,
+      "predicted": 823.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 808,
+      "predicted": 818.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 836,
+      "predicted": 808.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 845,
+      "predicted": 836.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 810,
+      "predicted": 845.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 836,
+      "predicted": 810.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 831,
+      "predicted": 836.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 844,
+      "predicted": 831.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 844,
+      "predicted": 844.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 874,
+      "predicted": 844.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 881,
+      "predicted": 874.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 870,
+      "predicted": 881.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 765,
+      "predicted": 835.25
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 814,
+      "predicted": 797.75
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 828,
+      "predicted": 803.5
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 823,
+      "predicted": 806.25
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 818,
+      "predicted": 807.5
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 808,
+      "predicted": 820.75
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 836,
+      "predicted": 819.25
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 845,
+      "predicted": 821.25
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 810,
+      "predicted": 826.75
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 836,
+      "predicted": 824.75
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 831,
+      "predicted": 831.75
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 844,
+      "predicted": 830.5
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 844,
+      "predicted": 830.25
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 874,
+      "predicted": 838.75
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 881,
+      "predicted": 848.25
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 870,
+      "predicted": 860.75
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 918,
+      "predicted": 903.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 945,
+      "predicted": 918.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 926,
+      "predicted": 945.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 927,
+      "predicted": 926.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 911,
+      "predicted": 927.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 948,
+      "predicted": 911.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 935,
+      "predicted": 948.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 924,
+      "predicted": 935.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 940,
+      "predicted": 924.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 978,
+      "predicted": 940.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 961,
+      "predicted": 978.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 960,
+      "predicted": 961.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 966,
+      "predicted": 960.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 927,
+      "predicted": 966.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 966,
+      "predicted": 927.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 939,
+      "predicted": 966.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 918,
+      "predicted": 934.25
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 945,
+      "predicted": 911.5
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 926,
+      "predicted": 924.25
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 927,
+      "predicted": 923.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 911,
+      "predicted": 929.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 948,
+      "predicted": 927.25
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 935,
+      "predicted": 928.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 924,
+      "predicted": 930.25
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 940,
+      "predicted": 929.5
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 978,
+      "predicted": 936.75
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 961,
+      "predicted": 944.25
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 960,
+      "predicted": 950.75
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 966,
+      "predicted": 959.75
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 927,
+      "predicted": 966.25
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 966,
+      "predicted": 953.5
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 939,
+      "predicted": 954.75
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 1049,
+      "predicted": 1037.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 1039,
+      "predicted": 1049.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 1038,
+      "predicted": 1039.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 1052,
+      "predicted": 1038.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 1057,
+      "predicted": 1052.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 1076,
+      "predicted": 1057.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 1056,
+      "predicted": 1076.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 1060,
+      "predicted": 1056.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 1111,
+      "predicted": 1060.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 1050,
+      "predicted": 1111.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 1074,
+      "predicted": 1050.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 1082,
+      "predicted": 1074.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 1067,
+      "predicted": 1082.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 1085,
+      "predicted": 1067.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 1065,
+      "predicted": 1085.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "naive",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 1084,
+      "predicted": 1065.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-20",
+      "train_through": "2026-07-13",
+      "actual": 1049,
+      "predicted": 1042.5
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-07-27",
+      "train_through": "2026-07-20",
+      "actual": 1039,
+      "predicted": 1034.75
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-03",
+      "train_through": "2026-07-27",
+      "actual": 1038,
+      "predicted": 1039.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-10",
+      "train_through": "2026-08-03",
+      "actual": 1052,
+      "predicted": 1040.75
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-17",
+      "train_through": "2026-08-10",
+      "actual": 1057,
+      "predicted": 1044.5
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-24",
+      "train_through": "2026-08-17",
+      "actual": 1076,
+      "predicted": 1046.5
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-08-31",
+      "train_through": "2026-08-24",
+      "actual": 1056,
+      "predicted": 1055.75
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "validation",
+      "week_start": "2026-09-07",
+      "train_through": "2026-08-31",
+      "actual": 1060,
+      "predicted": 1060.25
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-14",
+      "train_through": "2026-09-07",
+      "actual": 1111,
+      "predicted": 1062.25
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-21",
+      "train_through": "2026-09-14",
+      "actual": 1050,
+      "predicted": 1075.75
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-09-28",
+      "train_through": "2026-09-21",
+      "actual": 1074,
+      "predicted": 1069.25
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-05",
+      "train_through": "2026-09-28",
+      "actual": 1082,
+      "predicted": 1073.75
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-12",
+      "train_through": "2026-10-05",
+      "actual": 1067,
+      "predicted": 1079.25
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-19",
+      "train_through": "2026-10-12",
+      "actual": 1085,
+      "predicted": 1068.25
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-10-26",
+      "train_through": "2026-10-19",
+      "actual": 1065,
+      "predicted": 1077.0
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "split": "test",
+      "week_start": "2026-11-02",
+      "train_through": "2026-10-26",
+      "actual": 1084,
+      "predicted": 1074.75
+    }
+  ],
+  "forecasts": [
+    {
+      "category_id": "bakery",
+      "category_name": "Выпечка",
+      "model": "moving_average",
+      "week_start": "2026-11-09",
+      "train_through": "2026-11-02",
+      "predicted": 518.75
+    },
+    {
+      "category_id": "beverages",
+      "category_name": "Напитки",
+      "model": "moving_average",
+      "week_start": "2026-11-09",
+      "train_through": "2026-11-02",
+      "predicted": 622.75
+    },
+    {
+      "category_id": "dairy",
+      "category_name": "Молочные продукты",
+      "model": "moving_average",
+      "week_start": "2026-11-09",
+      "train_through": "2026-11-02",
+      "predicted": 738.0
+    },
+    {
+      "category_id": "fruit",
+      "category_name": "Фрукты",
+      "model": "naive",
+      "week_start": "2026-11-09",
+      "train_through": "2026-11-02",
+      "predicted": 870.0
+    },
+    {
+      "category_id": "meat",
+      "category_name": "Мясо",
+      "model": "moving_average",
+      "week_start": "2026-11-09",
+      "train_through": "2026-11-02",
+      "predicted": 949.5
+    },
+    {
+      "category_id": "vegetables",
+      "category_name": "Овощи",
+      "model": "moving_average",
+      "week_start": "2026-11-09",
+      "train_through": "2026-11-02",
+      "predicted": 1075.25
+    }
+  ],
+  "created_at": "2026-11-11T12:23:04+00:00"
+}

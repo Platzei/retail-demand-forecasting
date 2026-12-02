@@ -11,9 +11,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from src.forecasting.pipeline import ForecastConfig, build_forecast
-from src.ingestion.synthetic_sales import last_complete_week, load_through
-from src.ingestion.weather import load_weather
-from src.processing.pipeline import prepare_data
+from src.ingestion.synthetic_sales import load_through
+from src.ingestion.weather import DEFAULT_API_URL, archive_sunday, configured_weather_directory, load_weather
+from src.processing.pipeline import prepare_data, publish_pipeline_state
 from src.processing.run import export_mart, show_summary
 from src.settings import PROJECT_ROOT, data_directory
 
@@ -51,30 +51,34 @@ def run_pipeline(data_dir: Path, config: dict, update: bool = True,
     clock = time.monotonic()
     result = {"started_at": started, "command": "update" if update else "prepare", "stages": {}}
     with exclusive_run(data_dir / ".pipeline.lock"):
+        database = data_dir / "processed" / "retail.sqlite3"
+        journal_path = data_dir / "ingestion_journal.sqlite3"
+        publish_pipeline_state(database, journal_path, {**result, "status": "RUNNING"})
         try:
+            raw = data_dir / "raw"
+            directory = configured_weather_directory(raw, config)
             if update:
                 start = date.fromisoformat(config["sales_start"])
-                weeks = config["weather_lookback_weeks"]
-                if type(weeks) is not int or not 1 <= weeks <= 260:
+                weeks = config.get("weather_lookback_weeks")
+                if weeks is not None and (type(weeks) is not int or not 1 <= weeks <= 260):
                     raise ValueError("weather_lookback_weeks must be an integer in 1..260")
-                sales = load_through(data_dir / "raw" / "synthetic_sales",
-                                     data_dir / "ingestion_journal.sqlite3", start=start)
+                sales = load_through(raw / "synthetic_sales", journal_path, start=start)
                 result["stages"]["sales"] = {status: sum(r["status"] == status for r in sales)
                                               for status in ("SUCCESS", "SKIPPED")}
                 weather = []
-                sunday = last_complete_week()
-                for offset in reversed(range(weeks)):
-                    end = sunday - timedelta(weeks=offset)
-                    begin = end - timedelta(days=6)
+                sunday = archive_sunday()
+                begin = start if weeks is None else max(start, sunday - timedelta(weeks=weeks) + timedelta(days=1))
+                while begin <= sunday:
+                    end = begin + timedelta(days=6)
                     weather.append(load_weather(
-                        data_dir / "raw" / "weather", data_dir / "ingestion_journal.sqlite3",
+                        raw / "weather", journal_path,
                         config["location"], config["latitude"], config["longitude"],
                         begin.isoformat(), end.isoformat(), timeout=config["weather_timeout"],
-                        retries=config["weather_retries"]))
+                        retries=config["weather_retries"], api_url=config.get("weather_api_url", DEFAULT_API_URL)))
+                    begin += timedelta(weeks=1)
                 result["stages"]["weather"] = {status: sum(r["status"] == status for r in weather)
                                                 for status in ("SUCCESS", "SKIPPED")}
-            database = data_dir / "processed" / "retail.sqlite3"
-            result["stages"]["processing"] = prepare_data(data_dir / "raw", database, references)
+            result["stages"]["processing"] = prepare_data(raw, database, references, weather_dir=directory)
             export_mart(database, database.parent / "weekly_sales.csv")
             settings = ForecastConfig(**json.loads(forecast_config.read_text(encoding="utf-8")))
             forecast = build_forecast(database, database.parent / "forecast.json", settings)
@@ -90,6 +94,7 @@ def run_pipeline(data_dir: Path, config: dict, update: bool = True,
         finally:
             result["finished_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
             result["duration_seconds"] = round(time.monotonic() - clock, 3)
+            publish_pipeline_state(database, journal_path, result)
             with (data_dir / "pipeline_runs.jsonl").open("a", encoding="utf-8") as log:
                 log.write(json.dumps(result, ensure_ascii=False) + "\n")
 
@@ -105,7 +110,8 @@ def main() -> int:
             environment = {**os.environ, "PAS_DATA_DIR": str(args.data_dir.resolve())}
             return subprocess.call([sys.executable, "-m", "streamlit", "run",
                                     str(PROJECT_ROOT / "src" / "dashboard" / "app.py"),
-                                    "--server.address", "127.0.0.1", "--browser.gatherUsageStats", "false"],
+                                    "--server.address", "127.0.0.1", "--server.headless", "true",
+                                    "--browser.gatherUsageStats", "false"],
                                    cwd=PROJECT_ROOT, env=environment)
         if args.command == "status":
             show_summary((args.data_dir / "processed" / "retail.sqlite3").resolve())
